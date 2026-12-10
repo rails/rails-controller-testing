@@ -187,13 +187,39 @@ class TemplateAssertionsControllerTest < ActionController::TestCase
   end
 
   def test_locals_option_to_assert_template_is_not_supported
-    get :render_nothing
+    get :render_with_partial
 
     warning_buffer = StringIO.new
     $stderr = warning_buffer
 
-    assert_template partial: 'customer_greeting', locals: { greeting: 'Bonjour' }
+    assert_template partial: '_partial', locals: { greeting: 'Bonjour' }
     assert_includes warning_buffer.string, "the :locals option to #assert_template is only supported in a ActionView::TestCase\n"
+  ensure
+    $stderr = STDERR
+  end
+
+  def test_partial_is_still_checked_when_locals_option_is_not_supported
+    get :render_nothing
+
+    $stderr = StringIO.new
+
+    assert_raise(ActiveSupport::TestCase::Assertion) do
+      assert_template partial: 'customer_greeting', locals: { greeting: 'Bonjour' }
+    end
+  ensure
+    $stderr = STDERR
+  end
+
+  def test_count_is_still_checked_when_locals_option_is_not_supported
+    get :render_with_partial
+
+    $stderr = StringIO.new
+
+    assert_template partial: '_partial', locals: { greeting: 'Bonjour' }, count: 1
+
+    assert_raise(ActiveSupport::TestCase::Assertion) do
+      assert_template partial: '_partial', locals: { greeting: 'Bonjour' }, count: 2
+    end
   ensure
     $stderr = STDERR
   end

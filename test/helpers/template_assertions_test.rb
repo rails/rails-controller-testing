@@ -34,6 +34,21 @@ class RenderTemplateTest < ActionView::TestCase
     assert_template partial: '_partial', locals: { 'second' => '2' }
   end
 
+  test "supports specifying locals and count together (passing)" do
+    controller.controller_path = "test"
+    render(template: "test/render_two_partials")
+    assert_template partial: '_partial', locals: { 'first' => '1' }, count: 2
+  end
+
+  test "supports specifying locals and count together (failing)" do
+    controller.controller_path = "test"
+    render(template: "test/render_two_partials")
+    e = assert_raise ActiveSupport::TestCase::Assertion do
+      assert_template partial: '_partial', locals: { 'first' => '1' }, count: 1
+    end
+    assert_match "expecting _partial to be rendered 1 time(s) but rendered 2 time(s)", e.message
+  end
+
   test 'raises descriptive error message when template was not rendered' do
     controller.controller_path = "test"
     render(template: "test/hello_world_with_partial")
