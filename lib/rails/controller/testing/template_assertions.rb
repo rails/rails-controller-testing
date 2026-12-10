@@ -157,6 +157,8 @@ module Rails
             end
 
             if expected_partial = options[:partial]
+              locals_checked = false
+
               if expected_locals = options[:locals]
                 if defined?(@_rendered_views)
                   view = expected_partial.to_s.sub(/^_/, '').sub(/\/_(?=[^\/]+\z)/, '/')
@@ -168,15 +170,18 @@ module Rails
                                                                                  expected_locals,
                                                                                  @_rendered_views.locals_for(view)]
                   assert(@_rendered_views.view_rendered?(view, options[:locals]), msg)
+                  locals_checked = true
                 else
                   warn "the :locals option to #assert_template is only supported in a ActionView::TestCase"
                 end
-              elsif expected_count = options[:count]
+              end
+
+              if expected_count = options[:count]
                 actual_count = @_partials[expected_partial]
                 msg = message || sprintf("expecting %s to be rendered %s time(s) but rendered %s time(s)",
                          expected_partial, expected_count, actual_count)
                 assert(actual_count == expected_count.to_i, msg)
-              else
+              elsif !locals_checked
                 msg = message || sprintf("expecting partial <%s> but action rendered <%s>",
                         options[:partial], @_partials.keys)
                 assert_includes @_partials, expected_partial, msg
